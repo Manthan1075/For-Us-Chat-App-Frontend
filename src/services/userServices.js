@@ -7,7 +7,7 @@ const failure = (error) => ({
 });
 
 export const checkServerStatus = async () => {
-  try { return (await axios.get(`${import.meta.env.VITE_SERVER_URL}/check-status`, { timeout: 10000 })).data; }
+  try { return (await axios.get(`${import.meta.env.VITE_SERVER_URL || "https://for-us-799t.onrender.com"}/check-status`, { timeout: 10000 })).data; }
   catch (error) { return failure(error); }
 };
 

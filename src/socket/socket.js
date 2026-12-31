@@ -15,7 +15,7 @@ export const initiateSocketConnection = (_userId, token) => {
   if (socket && activeToken === token) return socket;
   if (socket) socket.disconnect();
   activeToken = token;
-  socket = io(import.meta.env.VITE_SERVER_URL, {
+  socket = io(import.meta.env.VITE_SERVER_URL || "https://for-us-799t.onrender.com", {
     auth: { token },
     transports: ["websocket", "polling"],
     reconnection: true,
