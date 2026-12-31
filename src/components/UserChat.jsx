@@ -17,11 +17,16 @@ function UserChat({
     unreadMsgCount = 0,
     navigateId = "",
     isOnline = false,
+    preview = "",
+    onSelect,
+    isActive = false,
 }) {
     const navigate = useNavigate();
 
     const handleClick = () => {
-        if (navigateId) {
+        if (onSelect) {
+            onSelect();
+        } else if (navigateId) {
             navigate(`/chat/${navigateId}`);
         }
     };
@@ -39,22 +44,23 @@ function UserChat({
             <Button
                 onClick={handleClick}
                 variant={'ghost'}
-                className="
-                flex-1 flex items-center gap-4 px-4 py-3 min-w-full
+                className={`
+                flex-1 flex items-center gap-4 px-4 py-3 min-w-0 w-full
                 rounded-xl cursor-pointer text-left
                 transition-al
                 active:scale-[0.99]
-            "
+                ${isActive ? "bg-indigo-50 dark:bg-indigo-950/40" : ""}
+            `}
             >
                 <div className="flex-1 min-w-0">
                     <p className="font-semibold text-base truncate text-foreground">{username}</p>
 
                     <p className="text-xs text-muted-foreground truncate">
-                        {isOnline
+                        {preview || (isOnline
                             ? <span className="text-green-600 dark:text-green-400 font-medium text-wrap">Online</span>
                             : lastSeen
                                 ? moment(lastSeen).fromNow()
-                                : "Offline"}
+                                : "Offline")}
 
                     </p>
                 </div>

@@ -1,35 +1,29 @@
+import { useEffect } from "react";
 import { Outlet, Route, Routes } from "react-router-dom";
 import { LoginForm, AuthCheck, Navbar, Chatbar, ChatPage, PageNotFound, SongWish } from './index'
 import { toast, ToastContainer } from "react-toastify";
 import SelectUser from "./pages/SelectUser.jsx";
-import { useEffect } from "react";
-import { initiateSocketConnection } from "./socket/socket.js";
-import { useUser } from "./context/UserContext.jsx";
 import PopupWish from "./Birthday/PopupWish.jsx";
 import BirthdayCarousel from "./Birthday/BirthdayCarousel.jsx";
-import Canvas from "./components/Canvas/Canvas.jsx";
-import { enableNotification } from "./notification";
+import { useUser } from "./context/UserContext.jsx";
+import { listenForForegroundNotifications } from "./notification.js";
 
 
 function App() {
-  const { user } = useUser()
+  const { user } = useUser();
   useEffect(() => {
-    if (user?._id) {
-      initiateSocketConnection(user._id);
-    }
-    if (user?.username === "manthan") {
-      enableNotification(user?._id);
-    }
-  }, [user]);
-
+    if (user?.notificationEnabled) void listenForForegroundNotifications();
+  }, [user?._id, user?.notificationEnabled]);
 
   function Layout() {
     return (
-      <>
+      <div className="flex h-dvh min-h-0 flex-col overflow-hidden">
         <Navbar />
-        <Chatbar />
-        <Outlet />
-      </>
+        <div className="flex min-h-0 flex-1">
+          <Chatbar />
+          <main className="min-w-0 flex-1"><Outlet /></main>
+        </div>
+      </div>
     )
   }
   return (
@@ -38,12 +32,10 @@ function App() {
 
       <Routes>
         <Route path="/login" element={<LoginForm />} />
-        <Route path="/canvas" element={<Canvas />} />
-
         <Route element={<AuthCheck />}>
           <Route element={<Layout />}>
             <Route path="/" element={<SelectUser />} />
-            <Route path="/chat/:friendId" element={<ChatPage />} />
+          <Route path="/chat/:conversationId" element={<ChatPage />} />
           </Route>
           <Route path="*" element={<PageNotFound />} />
         </Route>

@@ -1,27 +1,27 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useCallback } from "react";
 
 const FriendsContext = createContext();
 
 export const FriendsProvider = ({ children }) => {
     const [friends, setFriends] = useState([]);
 
-    const setAllFriends = (friendsList, onlineUsers) => {
+    const setAllFriends = useCallback((friendsList, onlineUsers) => {
         setFriends(
             friendsList.map(friend => ({
                 ...friend,
                 isOnline: Array.isArray(onlineUsers) ? onlineUsers.includes(friend._id) : !!friend.isOnline
             }))
         );
-    };
+    }, []);
 
-    const setOnlineFriends = (onlineUsers) => {
+    const setOnlineFriends = useCallback((onlineUsers) => {
         setFriends(prevFriends =>
             prevFriends.map(friend => ({
                 ...friend,
                 isOnline: Array.isArray(onlineUsers) ? onlineUsers.includes(friend._id) : !!friend.isOnline
             }))
         );
-    };
+    }, []);
 
     return (
         <FriendsContext.Provider value={{

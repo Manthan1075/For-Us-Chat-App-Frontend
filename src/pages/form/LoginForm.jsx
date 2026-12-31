@@ -16,7 +16,7 @@ function LoginForm() {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false)
     const { isDarkmode } = useTheme()
-    const { addUser } = useUser()
+    const { signIn } = useUser()
     const navigate = useNavigate()
 
     const handleLogin = async (e) => {
@@ -26,11 +26,11 @@ function LoginForm() {
             const res = await loginUser(data);
 
             if (res.success) {
-                addUser(res?.user)
+                signIn({ user: res.user, token: res.token });
                 toast.success("Login Successful", { theme: "colored" });
                 navigate('/')
             } else {
-                toast.error(res.error || "Failed to login", { theme: "colored" });
+                toast.error(res.message || "Failed to login", { theme: "colored" });
             }
         } catch {
             toast.error("Login failed");

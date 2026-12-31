@@ -1,172 +1,169 @@
-import React from "react";
 import { Check, CheckCheck, CornerUpLeft } from "lucide-react";
 import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog";
 import ImagePreview from "./ImagePreview";
-import { Button } from "./ui/button.tsx";
-import { useNavigate } from "react-router-dom";
 
-function isLink(text) {
-    if (!text) return false;
-    return /^(https?:\/\/|www\.)[^\s]+$/i.test(text.trim());
+const urlPattern = /(https?:\/\/[^\s]+|www\.[^\s]+)/gi;
+
+function renderText(text) {
+  if (!text) return null;
+  return String(text)
+    .split(urlPattern)
+    .map((part, index) => {
+      if (!/^(https?:\/\/|www\.)/i.test(part))
+        return <span key={index}>{part}</span>;
+      const href = /^https?:\/\//i.test(part) ? part : `https://${part}`;
+      return (
+        <a
+          key={index}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 break-all"
+        >
+          {part}
+        </a>
+      );
+    });
 }
 
-function Message({ message, isSender, repliedOfText, setRepliedOfMessage }) {
-    const { text, createdAt, isSeen, isDeleted, image, repliedOf, edits, isHighlighted, reaction } = message;
-
-    const formattedTime = new Date(createdAt).toLocaleTimeString([], {
+function Message({ message, isSender, repliedOfText }) {
+  const {
+    text,
+    createdAt,
+    isSeen,
+    isDelivered,
+    isDeleted,
+    image,
+    repliedOf,
+    edits,
+    isHighlighted,
+  } = message;
+  const reactions = message.reactions?.length
+    ? message.reactions
+    : message.reaction
+      ? [{ emoji: message.reaction, user: "legacy" }]
+      : [];
+  const groupedReactions = reactions.reduce((groups, item) => {
+    groups[item.emoji] = (groups[item.emoji] || 0) + 1;
+    return groups;
+  }, {});
+  const formattedTime = createdAt
+    ? new Date(createdAt).toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
-    });
+      })
+    : "";
 
-    const isEdited = edits && edits.length > 0;
-    const navigate = useNavigate();
-
-    if (isDeleted) {
-        return (
-            <div className="flex w-full my-2 justify-center">
-                <div className="bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 px-4 py-2 rounded-xl text-sm italic opacity-90 flex items-center gap-2 shadow-sm">
-                    <span>This message was deleted</span>
-                </div>
-            </div>
-        )
-    }
-
-    if (text && text.toLowerCase() === "birthday surprise") {
-        return (
-            <Button
-                className="px-4 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded-full shadow-md"
-                onClick={() => navigate('/birthday/popup-wish')}
-            >
-                Surprise
-            </Button>
-        )
-    }
-
+  if (isDeleted) {
     return (
-        <div
-            className={`
-                relative w-full px-4 py-2 rounded-2xl shadow-sm cursor-pointer
-                ${isSender
-                    ? "bg-gradient-to-br from-violet-500 via-violet-600 to-violet-700 text-white"
-                    : "bg-neutral-100 dark:bg-neutral-800 text-gray-900 dark:text-gray-100 border border-neutral-200 dark:border-neutral-700"
-                }
-                ${isHighlighted
-                    ? "border-4 border-yellow-400 ring-2 ring-yellow-300 bg-yellow-100 dark:bg-yellow-900/40"
-                    : ""
-                }
-            `}
-            style={{
-                maxWidth: "90vw",
-                wordBreak: "break-word",
-                overflowWrap: "break-word",
-                boxSizing: "border-box"
-            }}
-        >
-            {repliedOf && (
-                <div
-                    className={`
-                        mb-2 p-2 rounded-xl border-l-4 text-xs
-                        max-w-[75vw] md:max-w-[420px] 
-                        overflow-hidden
-                        ${isSender
-                            ? "border-white/50 bg-primary/40"
-                            : "border-primary bg-neutral-100 dark:bg-neutral-700"
-                        }
-                    `}
-                >
-                    <div className="flex items-center gap-1 mb-1 opacity-70">
-                        <CornerUpLeft size={12} />
-                        <span className="font-semibold">Replying to</span>
-                    </div>
-                    <p className="opacity-80 break-words whitespace-pre-line">
-                        {repliedOfText || "Image"}
-                    </p>
-                </div>
-            )}
-
-            {/* Image message */}
-            {image && (
-                <Dialog>
-                    <DialogTrigger asChild>
-                        <img
-                            src={image}
-                            className="rounded-xl mb-2 max-h-60 object-cover shadow-md max-w-full"
-                            alt="message-img"
-                            style={{ display: "block" }}
-                        />
-                    </DialogTrigger>
-                    <DialogContent>
-                        <ImagePreview imageUrl={image} />
-                    </DialogContent>
-                </Dialog>
-            )}
-
-            <p
-                className="text-base break-words whitespace-pre-line max-w-full"
-                style={{
-                    overflowWrap: "break-word",
-                    wordBreak: "break-word",
-                    maxWidth: "100%"
-                }}
-            >
-                {
-                    isLink(text) ? (
-                        <a
-                            href={text}
-                            className="text-blue-50 break-all"
-                            style={{ wordBreak: "break-all", overflowWrap: "break-word", maxWidth: "100%" }}
-                        >
-                            {text}
-                        </a>
-                    ) : text
-                }
-            </p>
-
-            {reaction && (
-                <div
-                    className={`
-                        absolute -bottom-3 
-                        ${isSender ? "right-3" : "left-3"}
-                        bg-white dark:bg-neutral-900
-                        shadow-md border border-neutral-300 dark:border-neutral-700
-                        rounded-full px-1.5 py-0.5
-                        flex items-center justify-center
-                        text-xl 
-                        select-none
-                        z-20
-                    `}
-                    style={{ transform: "translateY(50%)" }}
-                >
-                    {reaction}
-                </div>
-            )}
-
-            <div
-                className={`flex items-center justify-end gap-1 mt-1 text-[10px] 
-                    ${isSender ? "text-white/80" : "text-gray-500 dark:text-gray-400"}
-                `}
-            >
-                {isEdited && <span>(edited)</span>}
-                <span>{formattedTime}</span>
-
-                {isSender && !isDeleted && (
-                    <span className="flex items-center gap-0.5">
-                        {isSeen ? (
-                            <>
-                                <CheckCheck size={14} className="text-primary" />
-                                <span className="ml-0.5 text-white font-medium">Seen</span>
-                            </>
-                        ) : (
-                            <>
-                                <Check size={14} className="text-gray-400 dark:text-gray-500" />
-                                <span className="ml-0.5 text-gray-400">Sent</span>
-                            </>
-                        )}
-                    </span>
-                )}
-            </div>
-        </div>
+      <div
+        className={`my-1 flex w-full ${isSender ? "justify-end" : "justify-start"}`}
+      >
+        <span className="rounded-full bg-muted px-3 py-1.5 text-xs italic text-muted-foreground">
+          This message was deleted
+        </span>
+      </div>
     );
+  }
+
+  return (
+    <div className="inline-flex w-fit min-w-[9rem] max-w-[92%] flex-col sm:max-w-[84%]">
+      <div
+        className={`relative rounded-3xl px-5 py-3.5 shadow-md ring-1 ring-black/[0.04] dark:ring-white/[0.06] ${isSender ? "rounded-br-md bg-gradient-to-br from-violet-600 via-violet-700 to-violet-800 text-white" : "rounded-bl-md bg-white text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"} ${isHighlighted ? "ring-2 ring-amber-400" : ""}`}
+      >
+        {repliedOf && (
+          <div
+            className={`mb-2 border-l-2 pl-2 text-xs opacity-80 ${isSender ? "border-white/70" : "border-primary"}`}
+          >
+            <div className="mb-1 flex items-center gap-1 font-semibold">
+              <CornerUpLeft size={12} /> Replying to
+            </div>
+            <p className="max-w-[min(70vw,420px)] truncate">
+              {repliedOfText || "Photo"}
+            </p>
+          </div>
+        )}
+
+        {image && (
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                type="button"
+                className="mb-2 block max-w-full cursor-zoom-in"
+                aria-label="Open image"
+              >
+                <img
+                  src={image}
+                  alt={message.isDrawing ? "Drawing" : "Shared image"}
+                  loading="lazy"
+                  className="max-h-72 max-w-full rounded-xl object-contain"
+                />
+              </button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[90dvh] max-w-[95vw] p-2">
+              <ImagePreview imageUrl={image} />
+            </DialogContent>
+          </Dialog>
+        )}
+
+        {text && (
+          <p className="whitespace-pre-wrap break-normal text-[15px] leading-6 sm:text-base">
+            {renderText(text)}
+          </p>
+        )}
+
+        {Object.entries(groupedReactions).length > 0 && (
+          <div
+            className={`absolute -bottom-2 ${isSender ? "right-3" : "left-3"} flex gap-1 rounded-full border bg-background px-1.5 py-0.5 text-sm shadow`}
+          >
+            {Object.entries(groupedReactions).map(([emoji, count]) => (
+              <span key={emoji}>
+                {emoji}
+                {count > 1 && (
+                  <small className="ml-0.5 text-[10px] text-muted-foreground">
+                    {count}
+                  </small>
+                )}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div
+        className={`flex w-full items-center gap-2 px-2 pt-1.5 text-[11px] leading-none text-muted-foreground ${isSender ? "justify-between" : "justify-start"}`}
+      >
+        {isSender && (
+          <span className="flex shrink-0 items-center gap-1">
+            {isSeen ? (
+              <>
+                <CheckCheck size={13} />
+                <span>Seen</span>
+              </>
+            ) : isDelivered ? (
+              <>
+                <CheckCheck size={13} />
+                <span>Delivered</span>
+              </>
+            ) : (
+              <>
+                <Check size={13} />
+                <span>Sent</span>
+              </>
+            )}
+          </span>
+        )}
+        <span
+          className={`flex items-center gap-1.5 tabular-nums ${isSender ? "ml-auto" : ""}`}
+        >
+          {edits?.length > 0 && (
+            <span className="text-[10px] italic">edited</span>
+          )}
+          <span>{formattedTime}</span>
+        </span>
+      </div>
+    </div>
+  );
 }
 
 export default Message;

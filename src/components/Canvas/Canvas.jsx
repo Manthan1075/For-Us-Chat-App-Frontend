@@ -6,20 +6,24 @@ import { getSocket } from "../../socket/socket";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { sendDrawing } from "../../services/messageServices.js";
-import { useUser } from "../../context/UserContext.jsx";
 import { SketchPicker } from "react-color";
 
-function Canvas({ showCanvas, setMessage }) {
+function Canvas({ showCanvas, setMessage, replyTo }) {
     const canvasRef = useRef(null);
-    const { friendId } = useParams();
+    const sendingRef = useRef(false);
+    const [sending, setSending] = useState(false);
+    const { conversationId: friendId } = useParams();
     const [color, setColor] = useState("#000000");
     const [strokeWidth, setStrokeWidth] = useState(4);
     const [eraseMode, setEraseMode] = useState(false);
     const [showPicker, setShowPicker] = useState(false);
     const colorPickerRef = useRef(null);
-    const { user } = useUser();
-
     const typingTimeout = useRef(null);
+
+    useEffect(() => () => {
+        clearTimeout(typingTimeout.current);
+        getSocket()?.emit("drawing", { conversationId: friendId, drawing: false });
+    }, [friendId]);
 
     useEffect(() => {
         if (!showPicker) return;
@@ -50,19 +54,22 @@ function Canvas({ showCanvas, setMessage }) {
         clearTimeout(typingTimeout.current);
 
         socket.emit("drawing", {
-            receiver: friendId,
+            conversationId: friendId,
             drawing: true,
         });
 
         typingTimeout.current = setTimeout(() => {
             getSocket()?.emit("drawing", {
-                receiver: friendId,
+                conversationId: friendId,
                 drawing: false,
             });
         }, 800);
     };
 
     const handleSendDrawing = async () => {
+        if (sendingRef.current) return;
+        sendingRef.current = true;
+        setSending(true);
         try {
             const exportedImage = await canvasRef.current.exportImage("jpg");
 
@@ -71,34 +78,22 @@ function Canvas({ showCanvas, setMessage }) {
                 return;
             }
 
-            const response = await toast.promise(
-                sendDrawing({
-                    receiverId: friendId,
-                    userId: user._id,
-                    image: exportedImage,
-                }),
-                {
-                    pending: "Sending drawing...",
-                    success: "Drawing sent!",
-                    error: "Failed to send drawing.",
-                }
-            );
+            const response = await sendDrawing({ conversationId: friendId, image: exportedImage, repliedOf: replyTo });
 
             if (response?.success) {
-                getSocket().emit("image_message", {
-                    message: response.data,
-                    receiver: friendId,
-                });
-
-                setMessage((prev) => [...prev, response.data]);
+                setMessage((prev) => prev.some((message) => message._id === response.data._id) ? prev : [...prev, response.data]);
                 canvasRef.current.clearCanvas();
                 showCanvas(false);
+                toast.success("Drawing sent.");
             } else {
                 toast.error(response?.message || "Failed to send drawing.");
             }
         } catch (error) {
             toast.error("An error occurred while sending drawing.");
             console.error(error);
+        } finally {
+            sendingRef.current = false;
+            setSending(false);
         }
     };
 
@@ -189,8 +184,9 @@ function Canvas({ showCanvas, setMessage }) {
             <Button
                 className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white"
                 onClick={handleSendDrawing}
+                disabled={sending}
             >
-                Send Drawing
+                {sending ? "Sending…" : "Send Drawing"}
             </Button>
         </div>
     );

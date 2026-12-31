@@ -1,26 +1,24 @@
-personal chat app project
+# For Us Chat App frontend
 
-Technology Used:
+React and Vite client for authenticated direct and group conversations, image and drawing messages, replies, reactions, personal highlights, and read/delivery receipts.
 
-Frontend:
+## Local setup
 
-1. React 
-2. Tailwind 
-3. Shadcn
+For Vercel, import this repository and set the project root directory to `Frontend`. Vercel uses `npm install`/`npm run build` and publishes `dist` (also configured in `vercel.json`). Set the production Render URL as the environment variable below, then redeploy after changing it:
 
-Backend:
+```env
+VITE_SERVER_URL=https://your-render-service.onrender.com
+```
 
-1. Node 
-2. Express 
-3. Mongo DB
-4. Image Kit ( Store Image On Cloud)
+For push notifications, also provide the Firebase web app values and VAPID key:
 
+```env
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+VITE_FIREBASE_VAPID=
+```
 
-Features:
-
-1. Authentication (Login only)
-2. Chat With All Users In System
-3. Send Edit Delete Reply React High Light Messages
-4. Mini Profile 
-5. Send Image 
-6. Create New User ( Admin Only )
+Firebase values are optional when push notifications are not needed. The app asks for browser permission when each user enables notifications in their profile. Local development uses `VITE_SERVER_URL=http://localhost:5600`.

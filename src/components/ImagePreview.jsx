@@ -8,7 +8,7 @@ function ImagePreview({ imageUrl }) {
             <img
                 src={imageUrl || ""}
                 alt="Image Not Found"
-                className='h-full w-full object-cover rounded-lg'
+                className='max-h-[84dvh] max-w-full object-contain rounded-lg'
             />
         </div>
     )

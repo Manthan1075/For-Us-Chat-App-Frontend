@@ -7,7 +7,7 @@ import { createUser } from '../services/userServices.js'
 import { useUser } from '../context/UserContext.jsx'
 import { toast } from 'react-toastify'
 
-function CreateUser() {
+function CreateUser({ onCreated }) {
     const [formData, setFormData] = useState({
         username: '',
         password: ''
@@ -34,6 +34,7 @@ function CreateUser() {
                     username: '',
                     password: ''
                 })
+                onCreated?.(response.user);
             } else {
                 toast.error(response.message || "Failed to create user", {
                     theme: 'colored'
@@ -67,6 +68,8 @@ function CreateUser() {
                         type="text"
                         placeholder="Enter username"
                         required
+                        minLength={3}
+                        maxLength={32}
                         value={formData.username}
                         onChange={(e) =>
                             setFormData({ ...formData, username: e.target.value })
@@ -83,6 +86,8 @@ function CreateUser() {
                         type={showPassword ? "text" : "password"}
                         placeholder="Enter password"
                         required
+                        minLength={10}
+                        maxLength={128}
                         value={formData.password}
                         onChange={(e) =>
                             setFormData({ ...formData, password: e.target.value })
