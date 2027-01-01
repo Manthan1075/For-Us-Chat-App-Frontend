@@ -97,6 +97,8 @@ function ChangePassword() {
                         value={form.newPassword}
                         onChange={handleChange}
                         required
+                        minLength={6}
+                        maxLength={128}
                         placeholder="Enter new password"
                         className="pr-10"
                         autoComplete="new-password"
