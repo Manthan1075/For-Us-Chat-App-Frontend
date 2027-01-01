@@ -13,7 +13,7 @@ function Canvas({ showCanvas, setMessage, replyTo }) {
     const sendingRef = useRef(false);
     const [sending, setSending] = useState(false);
     const { conversationId: friendId } = useParams();
-    const [color, setColor] = useState("#000000");
+    const [color, setColor] = useState("#5145cd");
     const [strokeWidth, setStrokeWidth] = useState(4);
     const [eraseMode, setEraseMode] = useState(false);
     const [showPicker, setShowPicker] = useState(false);
@@ -98,15 +98,18 @@ function Canvas({ showCanvas, setMessage, replyTo }) {
     };
 
     return (
-        <div className="z-50 fixed bottom-0 left-0 w-full flex flex-col items-center bg-white dark:bg-neutral-950">
+        <div className="z-50 fixed inset-0 flex flex-col items-center justify-end bg-black/25 backdrop-blur-[2px]">
 
             {/* Top Bar */}
-            <Button variant="destructive" onClick={() => showCanvas(false)}>
-                Close <X />
-            </Button>
+            <div className="flex w-full items-center justify-between border-b bg-background px-4 py-3">
+                <div><p className="text-sm font-semibold">Draw a message</p><p className="text-xs text-muted-foreground">Pick a color and sketch something</p></div>
+                <Button variant="ghost" size="icon" onClick={() => showCanvas(false)} aria-label="Close drawing canvas">
+                    <X size={18} />
+                </Button>
+            </div>
 
             {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-4 p-3 bg-white dark:bg-neutral-900 shadow-md w-full justify-center">
+            <div className="flex w-full flex-wrap items-center justify-center gap-3 border-b bg-background px-3 py-3 shadow-sm sm:gap-4">
 
                 {/* Color Picker Button */}
                 <div className="relative" ref={colorPickerRef}>
@@ -117,7 +120,7 @@ function Canvas({ showCanvas, setMessage, replyTo }) {
                     >
                         <Palette />
                         <div
-                            className="h-5 w-5 rounded-full border"
+                            className="h-5 w-5 rounded-full border border-border shadow-inner"
                             style={{ background: color }}
                         />
                     </Button>
@@ -159,7 +162,7 @@ function Canvas({ showCanvas, setMessage, replyTo }) {
                         max={50}
                         value={strokeWidth}
                         onChange={(e) => setStrokeWidth(Number(e.target.value))}
-                        className="w-32"
+                    className="w-28 accent-primary sm:w-32"
                     />
                     <span className="text-xs">{strokeWidth}px</span>
                 </div>
@@ -171,7 +174,10 @@ function Canvas({ showCanvas, setMessage, replyTo }) {
                 style={{
                     width: "100vw",
                     height: "60vh",
+                    maxHeight: "60vh",
                     background: "#fff",
+                    borderLeft: "1px solid #e7e5ee",
+                    borderRight: "1px solid #e7e5ee",
                 }}
                 strokeColor={color}
                 strokeWidth={strokeWidth}
@@ -182,7 +188,7 @@ function Canvas({ showCanvas, setMessage, replyTo }) {
 
             {/* Send */}
             <Button
-                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white"
+                className="h-12 w-full rounded-none text-sm font-semibold"
                 onClick={handleSendDrawing}
                 disabled={sending}
             >

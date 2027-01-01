@@ -17,6 +17,11 @@ export const getMessages = async ({ conversationId, limit = 20, before, after, i
   } catch (error) { return failure(error); }
 };
 
+export const fetchMediaLibrary = async (filters = {}) => {
+  try { return (await api.get("/api/v1/messages/media-library", { params: filters })).data; }
+  catch (error) { return failure(error); }
+};
+
 export const markConversationRead = async (conversationId) => {
   try { return (await api.post(`/api/v1/messages/${conversationId}/read`)).data; }
   catch (error) { return failure(error); }

@@ -13,7 +13,7 @@ import { useFriends } from "../context/FriendsContext.jsx";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog";
-import { SidebarOpen, X, UserPlus, Users, RefreshCw } from "lucide-react";
+import { SidebarOpen, X, UserPlus, Users, RefreshCw, Images } from "lucide-react";
 import { subscribe, getSocket } from "../socket/socket.js";
 import { toast } from "react-toastify";
 
@@ -227,6 +227,9 @@ function Chatbar() {
           </div>
 
           <div className="p-3 space-y-2">
+            <Button variant="outline" className="w-full justify-start rounded-xl" onClick={() => { navigate("/media"); if (window.innerWidth < 768) setIsOpen(false); }}>
+              <Images className="mr-2 h-4 w-4" /> Media library
+            </Button>
             <Input
               aria-label="Search chats and people"
               value={search}

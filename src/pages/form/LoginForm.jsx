@@ -27,7 +27,6 @@ function LoginForm() {
 
             if (res.success) {
                 signIn({ user: res.user, token: res.token });
-                toast.success("Login Successful", { theme: "colored" });
                 navigate('/')
             } else {
                 toast.error(res.message || "Failed to login", { theme: "colored" });

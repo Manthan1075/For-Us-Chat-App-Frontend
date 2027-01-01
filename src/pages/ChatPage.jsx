@@ -11,6 +11,12 @@ import {
   Trash2,
   X,
   Users,
+  RefreshCcw,
+  RefreshCcwDot,
+  Rotate3D,
+  RotateCcw,
+  RotateCw,
+  PencilLine,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
@@ -787,7 +793,7 @@ function ChatPage() {
           aria-label="Refresh messages"
           title="Refresh messages"
         >
-          <LoaderCircle size={18} />
+          <RotateCw size={18} />
         </Button>
       </header>
 
@@ -834,8 +840,29 @@ function ChatPage() {
               return (
                 <div
                   key={message._id}
-                  className={`flex w-full ${mine ? "justify-end" : "justify-start"}`}
+                  className={`flex w-full items-end gap-2 ${mine ? "justify-end" : "justify-start"}`}
                 >
+                  {conversation?.isGroup && !mine && (
+                    <Avatar className="mb-5 h-8 w-8 shrink-0 ring-2 ring-background">
+                      <AvatarImage
+                        src={
+                          participants.find(
+                            (participant) =>
+                              idOf(participant.user) === idOf(message.sender),
+                          )?.user?.profilePhoto
+                        }
+                      />
+                      <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-primary">
+                        {participants
+                          .find(
+                            (participant) =>
+                              idOf(participant.user) === idOf(message.sender),
+                          )
+                          ?.user?.username?.slice(0, 2)
+                          ?.toUpperCase() || "?"}
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
                   <Popover>
                     <PopoverTrigger asChild>
                       <div className="max-w-full">
@@ -843,6 +870,23 @@ function ChatPage() {
                           message={message}
                           isSender={mine}
                           repliedOfText={replyTextFor(message)}
+                          originalMessage={messages.find(
+                            (item) => item._id === idOf(message.repliedOf),
+                          )}
+                          originalSenderName={(() => {
+                            const original = messages.find(
+                              (item) => item._id === idOf(message.repliedOf),
+                            );
+                            return original
+                              ? isCurrentUser(original)
+                                ? "You"
+                                : participants.find(
+                                    (participant) =>
+                                      idOf(participant.user) ===
+                                      idOf(original.sender),
+                                  )?.user?.username || "Someone"
+                              : "Message";
+                          })()}
                         />
                       </div>
                     </PopoverTrigger>
@@ -975,16 +1019,24 @@ function ChatPage() {
             })
           )}
           {drawingNames.length > 0 && (
-            <div className="text-xs text-muted-foreground">
+            <div className="chat-presence chat-presence-drawing">
+              <PencilLine size={14} aria-hidden="true" />
               {drawingNames.join(", ")}{" "}
               {drawingNames.length === 1 ? "is" : "are"} drawing…
             </div>
           )}
           {typingNames.length > 0 && (
-            <div className="text-xs text-muted-foreground">
-              {conversation?.isGroup
-                ? `${typingNames.join(", ")} ${typingNames.length === 1 ? "is" : "are"} typing…`
-                : "Typing…"}
+            <div className="chat-presence" role="status" aria-live="polite">
+              <span className="typing-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span>
+                {conversation?.isGroup
+                  ? `${typingNames.join(", ")} ${typingNames.length === 1 ? "is" : "are"} typing…`
+                  : "Typing…"}
+              </span>
             </div>
           )}
           <div ref={bottomRef} />
@@ -1100,6 +1152,7 @@ function ChatPage() {
                   type="button"
                   variant="ghost"
                   size="icon"
+                  className="hidden md:inline-flex"
                   aria-label="Add emoji"
                 >
                   😊

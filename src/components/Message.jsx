@@ -1,4 +1,5 @@
-import { Check, CheckCheck, CornerUpLeft } from "lucide-react";
+import { useState } from "react";
+import { Check, CheckCheck, CornerUpLeft, Image as ImageIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog";
 import ImagePreview from "./ImagePreview";
 
@@ -26,7 +27,8 @@ function renderText(text) {
     });
 }
 
-function Message({ message, isSender, repliedOfText }) {
+function Message({ message, isSender, repliedOfText, originalMessage, originalSenderName }) {
+  const [replyOpen, setReplyOpen] = useState(false);
   const {
     text,
     createdAt,
@@ -72,16 +74,22 @@ function Message({ message, isSender, repliedOfText }) {
         className={`relative rounded-3xl px-5 py-3.5 shadow-md ring-1 ring-black/[0.04] dark:ring-white/[0.06] ${isSender ? "rounded-br-md bg-gradient-to-br from-violet-600 via-violet-700 to-violet-800 text-white" : "rounded-bl-md bg-white text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"} ${isHighlighted ? "ring-2 ring-amber-400" : ""}`}
       >
         {repliedOf && (
-          <div
-            className={`mb-2 border-l-2 pl-2 text-xs opacity-80 ${isSender ? "border-white/70" : "border-primary"}`}
-          >
+          <button type="button" onClick={() => setReplyOpen(true)} className={`mb-2 block w-full rounded-xl border-l-2 px-2 py-1.5 text-left text-xs opacity-85 transition hover:bg-black/5 ${isSender ? "border-white/70" : "border-primary"}`} aria-label="Open replied message">
             <div className="mb-1 flex items-center gap-1 font-semibold">
               <CornerUpLeft size={12} /> Replying to
             </div>
-            <p className="max-w-[min(70vw,420px)] truncate">
-              {repliedOfText || "Photo"}
-            </p>
-          </div>
+            <p className="max-w-[min(70vw,420px)] truncate">{repliedOfText || "Photo"}</p>
+          </button>
+        )}
+
+        {repliedOf && (          <Dialog open={replyOpen} onOpenChange={setReplyOpen}>
+            <DialogContent className="max-h-[88vh] max-w-xl overflow-y-auto rounded-3xl">
+              <div className="mb-2 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-sm font-bold text-primary">{originalSenderName?.slice(0, 1)?.toUpperCase() || "?"}</span><div><p className="text-xs text-muted-foreground">Replied message</p><p className="font-semibold">{originalSenderName || "Message"}</p></div></div>
+              {originalMessage?.image && <img src={originalMessage.image} alt={originalMessage.isDrawing ? "Replied drawing" : "Replied image"} className="max-h-[55vh] w-full rounded-2xl bg-muted object-contain" />}
+              {originalMessage?.text ? <p className="whitespace-pre-wrap break-words rounded-2xl bg-muted/60 p-4 text-sm leading-relaxed">{originalMessage.text}</p> : !originalMessage?.image ? <p className="text-sm text-muted-foreground">Original message is no longer available.</p> : <p className="flex items-center gap-2 text-xs text-muted-foreground"><ImageIcon size={14} />{originalMessage.isDrawing ? "Drawing" : "Photo"}</p>}
+              {originalMessage?.createdAt && <p className="text-right text-xs text-muted-foreground">{new Date(originalMessage.createdAt).toLocaleString()}</p>}
+            </DialogContent>
+          </Dialog>
         )}
 
         {image && (
